@@ -1,0 +1,27 @@
+import { slice } from "./slice";
+
+export function chunk<T>(
+  array: ArrayLike<T> | null | undefined,
+  size?: number,
+): T[][] {
+  if (size === undefined) {
+    size = 1;
+  } else {
+    size = Math.max(Math.trunc(size) || 0, 0);
+  }
+
+  if (array == null || !array.length || size < 1) {
+    return [];
+  }
+
+  const length = array.length;
+  const result: T[][] = Array(Math.ceil(length / size));
+  let index = 0;
+  let resIndex = 0;
+
+  while (index < length) {
+    result[resIndex++] = slice(array, index, (index += size));
+  }
+
+  return result;
+}
