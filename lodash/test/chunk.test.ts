@@ -26,6 +26,10 @@ describe("chunk", () => {
     expect(chunk([1, 2, 3, 4, 5], 2.9)).toEqual([[1, 2], [3, 4], [5]]);
   });
 
+  it("never throws on a bad size", () => {
+    expect(chunk([1, 2, 3], Symbol("s") as unknown as number)).toEqual([]);
+  });
+
   it("accepts array-likes such as strings", () => {
     expect(chunk("abcde", 2)).toEqual([["a", "b"], ["c", "d"], ["e"]]);
   });

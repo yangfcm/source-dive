@@ -34,6 +34,10 @@ describe("slice", () => {
     expect(1 in sparse.slice()).toBe(false);
   });
 
+  it("never throws on a bad position", () => {
+    expect(slice([1, 2, 3], Symbol("s") as unknown as number)).toEqual([1, 2, 3]);
+  });
+
   it("accepts array-likes such as strings", () => {
     expect(slice("abcd", 1, 3)).toEqual(["b", "c"]);
   });
