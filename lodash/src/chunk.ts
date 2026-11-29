@@ -1,4 +1,4 @@
-import { slice } from "./slice";
+import { baseSlice } from "./.internal/baseSlice";
 
 export function chunk<T>(
   array: ArrayLike<T> | null | undefined,
@@ -20,7 +20,7 @@ export function chunk<T>(
   let resIndex = 0;
 
   while (index < length) {
-    result[resIndex++] = slice(array, index, (index += size));
+    result[resIndex++] = baseSlice(array, index, (index += size));
   }
 
   return result;
