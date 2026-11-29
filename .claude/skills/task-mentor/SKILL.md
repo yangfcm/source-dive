@@ -83,4 +83,4 @@ When you can't tell whether something is implemented, say what you checked.
 
 - Write only the two doc files. Code reaches `src/` when the user asks for it.
 - If the project's dependencies are installed (`node_modules/` exists), verify the Code section: copy the project to the scratchpad, apply the code there, and run the tests. Otherwise state that the code is unverified.
-- Reply with: the status (ahead, behind or matches) and the reason; the files and sections written, or why nothing was written; the verification result; and an offer to apply the Code section's code to `src/`.
+- Reply with: the status (ahead, behind or matches) and the reason; the files and sections written, or why nothing was written; the verification result; and an offer to apply the Code section's code to `src/` with the `write-code` skill.
