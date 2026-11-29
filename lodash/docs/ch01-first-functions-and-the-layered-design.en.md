@@ -395,11 +395,11 @@ Acceptance checks:
 
 ### Analysis
 
-**What the layering means to a user: nothing, on purpose.** A user calls `slice` and `chunk` exactly as before. The layering is for the people writing Lodash. Look at what `chunk` from 1.1 does for each chunk it builds: it calls the public `slice`, which checks for `null` again, reads `length` again and converts `start` and `end` again. `chunk` already did all of that once, up front. With 1,000 chunks, that's 999 rounds of checks that can't fail.
+**The layering has no effect on how users call the functions.** A user calls `slice` and `chunk` exactly as before. The layering is for the people writing Lodash. Look at what `chunk` from 1.1 does for each chunk it builds: it calls the public `slice`, which checks for `null` again, reads `length` again and converts `start` and `end` again. `chunk` already did all of that once, up front. With 1,000 chunks, that's 999 rounds of checks that can't fail.
 
 **Two kinds of function.** The pattern in `lodash.js` is consistent across hundreds of functions:
 
-- A **public function** (`slice`, `chunk`, `map`, …) is the boundary between Lodash and the outside world. Its arguments can be anything: `null`, a string, `NaN`, the index that `map` passes. Its job is to check them, fill in defaults and convert them into the exact form the algorithm wants.
+- A **public function** (`slice`, `chunk`, `map`, …) is what Lodash exposes for outside code to call. Its arguments can be anything: `null`, a string, `NaN`, the index that `map` passes. Its job is to check them, fill in defaults and convert them into the exact form the algorithm wants.
 - An **internal `base*` function** (`baseSlice`, `baseMap`, `baseIteratee`, …) is not exported. It assumes its inputs are already in that exact form, and does only the algorithm.
 
 This is the same idea as validating input at the edge of a system and trusting it inside. In typed languages, the type system often draws that line; in 2012-era JavaScript, the naming convention drew it.

@@ -1,4 +1,5 @@
 import { baseSlice } from "./.internal/baseSlice";
+import { toInteger } from "./toInteger";
 
 export function chunk<T>(
   array: ArrayLike<T> | null | undefined,
@@ -7,7 +8,7 @@ export function chunk<T>(
   if (size === undefined) {
     size = 1;
   } else {
-    size = Math.max(Math.trunc(size) || 0, 0);
+    size = Math.max(toInteger(size), 0);
   }
 
   if (array == null || !array.length || size < 1) {
