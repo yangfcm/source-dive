@@ -1,12 +1,14 @@
 # 第 0 章 工程搭建
 
-这一章搭建项目脚手架：`package.json`、TypeScript 配置、Vitest，以及和 Vue 各个 package 一一对应的 `src/` 子目录。这一章还不写任何 Vue 功能。它参照 vuejs/core 仓库根目录的配置文件（`vitest.config.ts`、`tsconfig.json`、`packages/global.d.ts`、`rollup.config.js`），以及 `packages/runtime-core`、`packages/runtime-dom`、`packages/vue` 的入口文件。
+这一章搭建项目脚手架：`package.json`、TypeScript 配置、Vitest，以及和 Vue 各个 package 一一对应的 `src/` 子目录。
+
+这一章不涉及 Vue 的具体功能。单靠文件涉及 vuejs/core 仓库根目录的配置文件（`vitest.config.ts`、`tsconfig.json`、`packages/global.d.ts`、`rollup.config.js`），以及 `packages/runtime-core`、`packages/runtime-dom`、`packages/vue` 的入口文件。
 
 ## 0.1 `package.json`、TypeScript、Vitest，以及子目录结构
 
 ### 目标与需求
 
-作为一个从零重写 Vue 3 的学习者，我想要一个 TypeScript 项目：`src/` 下的目录和 Vue 的 package 对应，并且能像 Vue 那样写只在开发环境运行的代码。这样后面每一章都能把代码放进正确的目录，并马上测试。
+作为一个从零重写 Vue 3 的学习者，我想要一个 TypeScript 项目：`src/` 下的目录和 Vue 的 package 对应，并且能像 Vue 那样写只在开发环境运行的代码。
 
 验收用例：
 
@@ -194,23 +196,10 @@ export * from "./b"; // tsc: TS2308. At run time, `h` is simply missing from ind
 
 ### 代码
 
-文件：
+文件（点击展开查看代码和说明）：
 
-- `vue/package.json`（新建）
-- `vue/.npmrc`（新建）
-- `vue/.nvmrc`（新建）
-- `vue/.gitignore`（新建）
-- `vue/tsconfig.json`（新建）
-- `vue/vitest.config.ts`（新建）
-- `vue/src/global.d.ts`（新建）
-- `vue/src/reactivity/index.ts`（新建）
-- `vue/src/runtime-core/index.ts`（新建）
-- `vue/src/runtime-dom/index.ts`（新建）
-- `vue/src/compiler-core/index.ts`（新建）
-- `vue/src/index.ts`（新建）
-- `vue/src/__tests__/index.spec.ts`（新建）
-
-`vue/package.json`：
+<details>
+<summary><code>vue/package.json</code>（新建）</summary>
 
 ```json
 {
@@ -234,29 +223,43 @@ export * from "./b"; // tsc: TS2308. At run time, `h` is simply missing from ind
 }
 ```
 
-脚本和版本与 `lodash/package.json` 相同。这里还没有 `jsdom`；第 7 章再加。
+这里还没有 `jsdom`；第 7 章再加。
 
-`vue/.npmrc`：
+</details>
+
+<details>
+<summary><code>vue/.npmrc</code>（新建）</summary>
 
 ```ini
 engine-strict=true
 ```
 
-`vue/.nvmrc`：
+`engine-strict` 把 `engines` 的警告变成安装错误。
+
+</details>
+
+<details>
+<summary><code>vue/.nvmrc</code>（新建）</summary>
 
 ```
 24
 ```
 
-这两个文件的作用和 `lodash/` 里一样：`engine-strict` 把 `engines` 的警告变成安装错误，在 `vue/` 下运行 `nvm use` 会切换到 Node 24。
+在 `vue/` 下运行 `nvm use` 会切换到 Node 24。
 
-`vue/.gitignore`：
+</details>
+
+<details>
+<summary><code>vue/.gitignore</code>（新建）</summary>
 
 ```gitignore
 node_modules/
 ```
 
-`vue/tsconfig.json`：
+</details>
+
+<details>
+<summary><code>vue/tsconfig.json</code>（新建）</summary>
 
 ```json
 {
@@ -277,7 +280,10 @@ node_modules/
 
 测试在 `src/` 下，所以 `"src"` 覆盖了它们，也覆盖了 `src/global.d.ts`。包含 `vitest.config.ts` 是为了让它对 `package.json` 的导入也经过类型检查；`resolveJsonModule` 允许这种导入（Vue 的根配置也设置了它）。
 
-`vue/vitest.config.ts`：
+</details>
+
+<details>
+<summary><code>vue/vitest.config.ts</code>（新建）</summary>
 
 ```ts
 import { defineConfig } from "vitest/config";
@@ -293,7 +299,10 @@ export default defineConfig({
 
 `define` 的值是源代码，不是值。`JSON.stringify("0.0.1")` 得到 `"\"0.0.1\""`，也就是一个字符串字面量的源码文本。如果写 `__VERSION__: pkg.version`，插进代码的是裸文本 `0.0.1`，这不是合法的 JavaScript。Vue 的 `'"test"'` 和 `` `"${masterVersion}"` `` 手动加引号，也是同样的原因。`with { type: "json" }` 是 JSON module 的标准 import attribute。
 
-`vue/src/global.d.ts`：
+</details>
+
+<details>
+<summary><code>vue/src/global.d.ts</code>（新建）</summary>
 
 ```ts
 // Compile-time constants, replaced by Vitest's `define` (see vitest.config.ts)
@@ -303,21 +312,21 @@ declare var __VERSION__: string;
 
 这个文件没有 `import` 也没有 `export`，所以 TypeScript 把它当作全局 script，里面的 `declare var` 在每个文件中都可见。如果在这里加一个 `export {}`，它就变成了 module，这些声明也就看不见了。
 
-`vue/src/reactivity/index.ts`：
+</details>
+
+<details>
+<summary><code>vue/src/reactivity/index.ts</code>（新建）</summary>
 
 ```ts
 export {};
 ```
 
-`vue/src/compiler-core/index.ts`：
+占位文件：让这个目录成为 module，目录也因此能存在于 git 中。第 1 章替换它。
 
-```ts
-export {};
-```
+</details>
 
-占位文件：让每个目录成为 module，目录也因此能存在于 git 中。第 1 章替换 `reactivity` 的这个文件，第 12 章替换 `compiler-core` 的。
-
-`vue/src/runtime-core/index.ts`：
+<details>
+<summary><code>vue/src/runtime-core/index.ts</code>（新建）</summary>
 
 ```ts
 export const version: string = __VERSION__;
@@ -325,13 +334,30 @@ export const version: string = __VERSION__;
 
 和原项目 `packages/runtime-core/src/index.ts` 第 3 行相同。Vue 里显式写 `: string`，是因为它在构建时开启了 `isolatedDeclarations`，要求导出带类型注解。在我们这里，它只是写明类型。
 
-`vue/src/runtime-dom/index.ts`：
+</details>
+
+<details>
+<summary><code>vue/src/runtime-dom/index.ts</code>（新建）</summary>
 
 ```ts
 export * from "../runtime-core";
 ```
 
-`vue/src/index.ts`：
+</details>
+
+<details>
+<summary><code>vue/src/compiler-core/index.ts</code>（新建）</summary>
+
+```ts
+export {};
+```
+
+占位文件，和 `reactivity/index.ts` 一样：让这个目录成为 module，目录也因此能存在于 git 中。第 12 章替换它。
+
+</details>
+
+<details>
+<summary><code>vue/src/index.ts</code>（新建）</summary>
 
 ```ts
 export * from "./runtime-dom";
@@ -339,7 +365,10 @@ export * from "./runtime-dom";
 
 `index → runtime-dom → runtime-core` 这条链对应 `vue → @vue/runtime-dom → @vue/runtime-core`。第 14 章会把 compiler 这一侧加进这个入口，并在这里注册运行时 compiler，就像原项目 `packages/vue/src/index.ts` 里的 `registerRuntimeCompiler`。
 
-`vue/src/__tests__/index.spec.ts`：
+</details>
+
+<details>
+<summary><code>vue/src/__tests__/index.spec.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -370,6 +399,8 @@ describe("project setup", () => {
 
 三个测试分别对应验收用例 3、4、5。这个文件能运行，本身就是用例 1。第二个测试检查链的两端：入口拿到的是 `runtime-core` 定义的值，`runtime-dom` 原样传递了它。最后一个测试只检查每个 module 能否加载，不检查它导出了什么，所以后面的章节填充这些目录时，它仍然能通过。
 
+</details>
+
 运行：
 
 ```sh
@@ -381,3 +412,13 @@ npm run typecheck
 ```
 
 预期结果：`npm test` 最后输出 `Test Files  1 passed (1)` 和 `Tests  3 passed (3)`。`npm run typecheck` 只输出脚本头（`> build-vue@0.0.1 typecheck`、`> tsc --noEmit`），退出码为 0。
+
+### 学习要点
+
+- Vue 的 package 之间只有一个导入方向：`vue` → `runtime-dom` → `runtime-core` → `reactivity` → `shared`，compiler 在另一条分支上。下层从不导入上层，所以 `@vue/reactivity` 可以单独使用，`runtime-core` 可以驱动自定义 renderer，runtime-only 构建可以不带 compiler。
+- `__DEV__` 是编译期常量：构建工具把它替换成 `true` 或 `false`，minifier 再删掉 `if (false)` 分支。Vue 因此能有详细的开发警告，而生产环境没有任何开销。对 `esm-bundler` 构建，Vue 通过 `process.env.NODE_ENV` 把决定权交给用户的 bundler。
+- `define` 的值是源代码文本，不是值，所以字符串必须自带引号：`JSON.stringify(pkg.version)`，或者 Vue 的 `'"test"'`。
+- 在没有 `import` 也没有 `export` 的 `.d.ts` 文件里，`declare var` 声明一个全局变量的类型，不生成任何代码。加一个 `export {}` 会让这个文件变成 module，这些声明也就看不见了。在普通 `.ts` 文件里，`export {}` 的作用正好相反：让一个空文件成为 module。
+- `export *` re-export 具名导出，但不包括 default export。两行 `export *` 带进同一个名字时，这个名字在运行时会悄悄消失，`tsc` 的 TS2308 是唯一的警告。这也是 `runtime-core` 用显式列表 re-export `@vue/reactivity` 的一个原因。
+- Vitest 只剥离类型、不检查类型，测试通过不代表类型没问题。还要运行 `tsc --noEmit`。
+- 向上导入一开始可能还能工作，因为 ESM 能处理循环依赖；之后会以 `undefined` 或 `Cannot access 'x' before initialization` 的形式失败。看到这两种错误时，先检查导入方向。

@@ -1,12 +1,14 @@
 # Chapter 0 Setup
 
-This chapter builds the project scaffold: a `package.json`, a TypeScript config, Vitest, and the `src/` folders that mirror Vue's packages. It writes no Vue feature yet. It follows the setup files at the root of the vuejs/core repository (`vitest.config.ts`, `tsconfig.json`, `packages/global.d.ts`, `rollup.config.js`) and the entry files of `packages/runtime-core`, `packages/runtime-dom` and `packages/vue`.
+This chapter builds the project scaffold: a `package.json`, a TypeScript config, Vitest, and the `src/` folders that mirror Vue's packages.
+
+It writes no Vue feature yet. It follows the setup files at the root of the vuejs/core repository (`vitest.config.ts`, `tsconfig.json`, `packages/global.d.ts`, `rollup.config.js`) and the entry files of `packages/runtime-core`, `packages/runtime-dom` and `packages/vue`.
 
 ## 0.1 `package.json`, TypeScript, Vitest, and The Subfolder Structure
 
 ### Goal and Requirements
 
-As a learner rebuilding Vue 3, I want a TypeScript project whose `src/` folders match Vue's packages and where dev-only code can be written the way Vue writes it, so that every later chapter can drop code into the right folder and test it right away.
+As a learner rebuilding Vue 3, I want a TypeScript project whose `src/` folders match Vue's packages and where dev-only code can be written the way Vue writes it.
 
 Acceptance checks:
 
@@ -194,23 +196,10 @@ Inference: the explicit list in `runtime-core`'s re-export of `@vue/reactivity` 
 
 ### Code
 
-Files:
+Files (click to expand for the code and notes):
 
-- `vue/package.json` (new)
-- `vue/.npmrc` (new)
-- `vue/.nvmrc` (new)
-- `vue/.gitignore` (new)
-- `vue/tsconfig.json` (new)
-- `vue/vitest.config.ts` (new)
-- `vue/src/global.d.ts` (new)
-- `vue/src/reactivity/index.ts` (new)
-- `vue/src/runtime-core/index.ts` (new)
-- `vue/src/runtime-dom/index.ts` (new)
-- `vue/src/compiler-core/index.ts` (new)
-- `vue/src/index.ts` (new)
-- `vue/src/__tests__/index.spec.ts` (new)
-
-`vue/package.json`:
+<details>
+<summary><code>vue/package.json</code> (new)</summary>
 
 ```json
 {
@@ -236,27 +225,41 @@ Files:
 
 The same scripts and versions as `lodash/package.json`. `jsdom` isn't here yet; ch. 7 adds it.
 
-`vue/.npmrc`:
+</details>
+
+<details>
+<summary><code>vue/.npmrc</code> (new)</summary>
 
 ```ini
 engine-strict=true
 ```
 
-`vue/.nvmrc`:
+`engine-strict` turns the `engines` warning into an install error, as in `lodash/`.
+
+</details>
+
+<details>
+<summary><code>vue/.nvmrc</code> (new)</summary>
 
 ```
 24
 ```
 
-These two do what they do in `lodash/`: `engine-strict` turns the `engines` warning into an install error, and `nvm use` in `vue/` switches to Node 24.
+Running `nvm use` in `vue/` switches to Node 24.
 
-`vue/.gitignore`:
+</details>
+
+<details>
+<summary><code>vue/.gitignore</code> (new)</summary>
 
 ```gitignore
 node_modules/
 ```
 
-`vue/tsconfig.json`:
+</details>
+
+<details>
+<summary><code>vue/tsconfig.json</code> (new)</summary>
 
 ```json
 {
@@ -277,7 +280,10 @@ node_modules/
 
 Tests live under `src/`, so `"src"` covers them, and it covers `src/global.d.ts` too. `vitest.config.ts` is included so that its import of `package.json` is type-checked as well; `resolveJsonModule` is what allows that import (Vue's root config sets it too).
 
-`vue/vitest.config.ts`:
+</details>
+
+<details>
+<summary><code>vue/vitest.config.ts</code> (new)</summary>
 
 ```ts
 import { defineConfig } from "vitest/config";
@@ -293,7 +299,10 @@ export default defineConfig({
 
 A `define` value is source code, not a value. `JSON.stringify("0.0.1")` gives `"\"0.0.1\""`, the source text of a string literal. Writing `__VERSION__: pkg.version` would insert the bare text `0.0.1` into the code, which isn't valid JavaScript. Vue's `'"test"'` and `` `"${masterVersion}"` `` add the quotes by hand for the same reason. `with { type: "json" }` is the standard import attribute for JSON modules.
 
-`vue/src/global.d.ts`:
+</details>
+
+<details>
+<summary><code>vue/src/global.d.ts</code> (new)</summary>
 
 ```ts
 // Compile-time constants, replaced by Vitest's `define` (see vitest.config.ts)
@@ -303,21 +312,21 @@ declare var __VERSION__: string;
 
 This file has no `import` or `export`, so TypeScript treats it as a global script, and its `declare var` lines are visible in every file. Adding an `export {}` here would turn it into a module and hide them.
 
-`vue/src/reactivity/index.ts`:
+</details>
+
+<details>
+<summary><code>vue/src/reactivity/index.ts</code> (new)</summary>
 
 ```ts
 export {};
 ```
 
-`vue/src/compiler-core/index.ts`:
+A placeholder: it makes the folder a module, so the folder exists in git. Ch. 1 replaces it.
 
-```ts
-export {};
-```
+</details>
 
-Placeholders: they make each folder a module, so the folders exist in git. Ch. 1 replaces the `reactivity` one; ch. 12 replaces the `compiler-core` one.
-
-`vue/src/runtime-core/index.ts`:
+<details>
+<summary><code>vue/src/runtime-core/index.ts</code> (new)</summary>
 
 ```ts
 export const version: string = __VERSION__;
@@ -325,13 +334,30 @@ export const version: string = __VERSION__;
 
 The same line as the original's `packages/runtime-core/src/index.ts`, line 3. The explicit `: string` is there in Vue because it builds with `isolatedDeclarations`, which requires annotated exports. Here it simply documents the type.
 
-`vue/src/runtime-dom/index.ts`:
+</details>
+
+<details>
+<summary><code>vue/src/runtime-dom/index.ts</code> (new)</summary>
 
 ```ts
 export * from "../runtime-core";
 ```
 
-`vue/src/index.ts`:
+</details>
+
+<details>
+<summary><code>vue/src/compiler-core/index.ts</code> (new)</summary>
+
+```ts
+export {};
+```
+
+A placeholder, like `reactivity/index.ts`: it makes the folder a module, so the folder exists in git. Ch. 12 replaces it.
+
+</details>
+
+<details>
+<summary><code>vue/src/index.ts</code> (new)</summary>
 
 ```ts
 export * from "./runtime-dom";
@@ -339,7 +365,10 @@ export * from "./runtime-dom";
 
 The chain `index → runtime-dom → runtime-core` matches `vue → @vue/runtime-dom → @vue/runtime-core`. Ch. 14 adds the compiler side to this entry and registers the runtime compiler there, as `registerRuntimeCompiler` does in the original's `packages/vue/src/index.ts`.
 
-`vue/src/__tests__/index.spec.ts`:
+</details>
+
+<details>
+<summary><code>vue/src/__tests__/index.spec.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -370,6 +399,8 @@ describe("project setup", () => {
 
 The three tests are acceptance checks 3, 4 and 5. The file running at all is check 1. The second test checks both ends of the chain: the entry gets the value that `runtime-core` defines, and `runtime-dom` passes it through unchanged. The last test only checks that each module loads, not what it exports, so it keeps passing when later chapters fill the folders.
 
+</details>
+
 Run it:
 
 ```sh
@@ -381,3 +412,13 @@ npm run typecheck
 ```
 
 Expected: `npm test` ends with `Test Files  1 passed (1)` and `Tests  3 passed (3)`. `npm run typecheck` prints only the script header (`> build-vue@0.0.1 typecheck`, `> tsc --noEmit`) and exits with code 0.
+
+### What Learnt
+
+- Vue's packages import in one direction only: `vue` → `runtime-dom` → `runtime-core` → `reactivity` → `shared`, with the compiler on a separate branch. Because a lower package never imports a higher one, `@vue/reactivity` can be used alone, `runtime-core` can drive custom renderers, and runtime-only builds can leave the compiler out.
+- `__DEV__` is a compile-time constant: the build tool replaces it with `true` or `false`, and the minifier deletes the `if (false)` branches. That is how Vue has detailed dev warnings at no cost in production. For the `esm-bundler` build, Vue leaves the choice to the user's bundler through `process.env.NODE_ENV`.
+- A `define` value is source text, not a value, so a string must carry its own quotes: `JSON.stringify(pkg.version)`, or Vue's `'"test"'`.
+- `declare var` in a `.d.ts` file with no `import` or `export` declares a global's type and emits no code. Adding `export {}` turns the file into a module and hides those declarations. In a regular `.ts` file, `export {}` does the opposite job: it makes an otherwise empty file a module.
+- `export *` re-exports named exports but not the default export. When two `export *` lines bring in the same name, the name silently disappears at run time, and `tsc`'s TS2308 is the only warning. This is one reason `runtime-core` re-exports `@vue/reactivity` with an explicit list.
+- Vitest strips types without checking them, so passing tests say nothing about types. Run `tsc --noEmit` too.
+- An upward import can seem to work because ESM tolerates cycles, then fail later as `undefined` or as `Cannot access 'x' before initialization`. When you see either error, check the import direction first.

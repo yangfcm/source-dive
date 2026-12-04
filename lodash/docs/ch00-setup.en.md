@@ -130,17 +130,10 @@ This is a UMD (Universal Module Definition) wrapper. Every line of it exists bec
 
 ### Code
 
-Files:
+Files (click to expand for the code and notes):
 
-- `lodash/package.json` (new)
-- `lodash/.npmrc` (new)
-- `lodash/.nvmrc` (new)
-- `lodash/tsconfig.json` (new)
-- `lodash/.gitignore` (new)
-- `lodash/src/index.ts` (new)
-- `lodash/test/index.test.ts` (new)
-
-`lodash/package.json`:
+<details>
+<summary><code>lodash/package.json</code> (new)</summary>
 
 ```json
 {
@@ -168,7 +161,10 @@ Files:
 
 `engines` declares which Node versions the project supports. On its own, npm treats it as advice: with the wrong Node, `npm install` prints an `EBADENGINE` warning and installs anyway. `npm run` commands such as `npm test` never check it.
 
-`lodash/.npmrc`:
+</details>
+
+<details>
+<summary><code>lodash/.npmrc</code> (new)</summary>
 
 ```ini
 engine-strict=true
@@ -181,7 +177,10 @@ npm error notsup Required: {"node":">=24"}
 npm error notsup Actual:   {"npm":"10.8.2","node":"v20.19.4"}
 ```
 
-`lodash/.nvmrc`:
+</details>
+
+<details>
+<summary><code>lodash/.nvmrc</code> (new)</summary>
 
 ```
 24
@@ -189,7 +188,10 @@ npm error notsup Actual:   {"npm":"10.8.2","node":"v20.19.4"}
 
 `engines` only checks the version; it never changes it. `.nvmrc` is the part that switches: run `nvm use` in `lodash/` and nvm picks the newest installed 24.x. Write `"24.x"` in `engines` instead of `">=24"` if you want to rule out Node 25 and later too.
 
-`lodash/tsconfig.json`:
+</details>
+
+<details>
+<summary><code>lodash/tsconfig.json</code> (new)</summary>
 
 ```json
 {
@@ -209,13 +211,19 @@ npm error notsup Actual:   {"npm":"10.8.2","node":"v20.19.4"}
 
 `include` covers `test` as well as `src`, so typecheck also catches tests that call a function with the wrong arguments. `skipLibCheck` skips type-checking the `.d.ts` files in `node_modules`: their errors aren't ours to fix, and checking them is slow.
 
-`lodash/.gitignore`:
+</details>
+
+<details>
+<summary><code>lodash/.gitignore</code> (new)</summary>
 
 ```gitignore
 node_modules/
 ```
 
-`lodash/src/index.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/index.ts</code> (new)</summary>
 
 ```ts
 export const VERSION = "0.0.0";
@@ -223,7 +231,10 @@ export const VERSION = "0.0.0";
 
 The original writes `var VERSION = '4.17.21'` at the top of `lodash.js`, then sets `lodash.VERSION = VERSION`, and its build tool keeps that string in sync with `package.json`. We hard-code it; keeping it in sync is a publishing concern for Chapter 13.
 
-`lodash/test/index.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/index.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -237,6 +248,8 @@ describe("entry", () => {
 ```
 
 The import without an extension is acceptance check 3: if module resolution were wrong, this file would fail to load before any test ran. The test itself is check 1.
+
+</details>
 
 Run it:
 

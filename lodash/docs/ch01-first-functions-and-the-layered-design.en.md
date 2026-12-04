@@ -125,17 +125,10 @@ while (index < length) {
 
 ### Code
 
-Files:
+Files (click to expand for the code and notes):
 
-- `lodash/src/compact.ts` (new)
-- `lodash/src/slice.ts` (new)
-- `lodash/src/chunk.ts` (new)
-- `lodash/src/index.ts` (changed)
-- `lodash/test/compact.test.ts` (new)
-- `lodash/test/slice.test.ts` (new)
-- `lodash/test/chunk.test.ts` (new)
-
-`lodash/src/compact.ts`:
+<details>
+<summary><code>lodash/src/compact.ts</code> (new)</summary>
 
 ```ts
 type Falsey = null | undefined | false | "" | 0 | 0n;
@@ -163,7 +156,10 @@ export function compact<T>(
 
 `result[resIndex++] = value` type-checks without a cast because, inside `if (value)`, TypeScript has already removed the falsey types from `value`.
 
-`lodash/src/slice.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code> (new)</summary>
 
 ```ts
 export function slice<T>(
@@ -201,7 +197,10 @@ The middle block resolves the positions. A negative `start` counts from the end,
 
 `>>> 0` is the unsigned right shift by zero bits. It converts a number to an unsigned 32-bit integer, the same range as an array index, and turns anything odd (`NaN`, negative values) into a valid number. After the clamping above, the values are already valid; the shift is a cheap guarantee that `Array(length)` gets a legal length and the loop gets a whole-number offset.
 
-`lodash/src/chunk.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code> (new)</summary>
 
 ```ts
 import { slice } from "./slice";
@@ -232,7 +231,10 @@ export function chunk<T>(
 
 The `if`/`else` on `size` looks verbose for now; item 1.4 changes only its condition. `Math.max(…, 0)` turns negative sizes into `0`, and the `size < 1` check then returns `[]`.
 
-`lodash/src/index.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/index.ts</code> (changed)</summary>
 
 ```diff
 @@ -1 +1,5 @@
@@ -243,7 +245,10 @@ The `if`/`else` on `size` looks verbose for now; item 1.4 changes only its condi
 +  5  export { slice } from "./slice";
 ```
 
-`lodash/test/compact.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/compact.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -276,7 +281,10 @@ describe("compact", () => {
 });
 ```
 
-`lodash/test/slice.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/slice.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -328,7 +336,10 @@ describe("slice", () => {
 
 The dense-array test checks both sides: our `slice` fills index 1, and the native one leaves the hole. If the second assertion ever failed, the test would be testing nothing.
 
-`lodash/test/chunk.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/chunk.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -369,6 +380,8 @@ describe("chunk", () => {
   });
 });
 ```
+
+</details>
 
 Run it:
 
@@ -482,14 +495,10 @@ function baseSlice(array, start, end) {
 
 ### Code
 
-Files:
+Files (click to expand for the code and notes):
 
-- `lodash/src/.internal/baseSlice.ts` (new)
-- `lodash/src/slice.ts` (changed)
-- `lodash/src/chunk.ts` (changed)
-- `lodash/test/baseSlice.test.ts` (new)
-
-`lodash/src/.internal/baseSlice.ts`:
+<details>
+<summary><code>lodash/src/.internal/baseSlice.ts</code> (new)</summary>
 
 ```ts
 export function baseSlice<T>(
@@ -520,7 +529,10 @@ export function baseSlice<T>(
 
 This is the middle and end of 1.1's `slice`, moved as is.
 
-`lodash/src/slice.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code> (changed)</summary>
 
 ```diff
 @@ -1,3 +1,5 @@
@@ -560,7 +572,10 @@ This is the middle and end of 1.1's `slice`, moved as is.
 
 What's left in `slice` is exactly the public function's job: the `null` check, the defaults and the conversion. `length` becomes `const`, since `slice` no longer reuses it.
 
-`lodash/src/chunk.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code> (changed)</summary>
 
 ```diff
 @@ -1,4 +1,4 @@
@@ -582,7 +597,10 @@ What's left in `slice` is exactly the public function's job: the `null` check, t
 
 `chunk` has already checked `array` and `size`, and `index` and `index + size` are always non-negative integers, so `baseSlice`'s contract is met. That's acceptance check 4.
 
-`lodash/test/baseSlice.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/baseSlice.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -600,6 +618,8 @@ describe("baseSlice", () => {
   });
 });
 ```
+
+</details>
 
 Run it:
 
@@ -772,23 +792,10 @@ Truncation by subtracting the remainder. The `result === result` check can't fai
 
 ### Code
 
-Files:
+Files (click to expand for the code and notes):
 
-- `lodash/src/.internal/isObject.ts` (new)
-- `lodash/src/.internal/isSymbol.ts` (new)
-- `lodash/src/toNumber.ts` (new)
-- `lodash/src/toFinite.ts` (new)
-- `lodash/src/toInteger.ts` (new)
-- `lodash/src/slice.ts` (changed)
-- `lodash/src/chunk.ts` (changed)
-- `lodash/src/index.ts` (changed)
-- `lodash/test/toNumber.test.ts` (new)
-- `lodash/test/toFinite.test.ts` (new)
-- `lodash/test/toInteger.test.ts` (new)
-- `lodash/test/slice.test.ts` (changed)
-- `lodash/test/chunk.test.ts` (changed)
-
-`lodash/src/.internal/isObject.ts`:
+<details>
+<summary><code>lodash/src/.internal/isObject.ts</code> (new)</summary>
 
 ```ts
 export function isObject(value: unknown): value is object {
@@ -799,7 +806,10 @@ export function isObject(value: unknown): value is object {
 
 `typeof null` is `"object"`, hence the `value != null` check. Functions count as objects: they can have properties, and `valueOf`.
 
-`lodash/src/.internal/isSymbol.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isSymbol.ts</code> (new)</summary>
 
 ```ts
 const objectToString = Object.prototype.toString;
@@ -814,7 +824,10 @@ export function isSymbol(value: unknown): value is symbol | Symbol {
 }
 ```
 
-`lodash/src/toNumber.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/toNumber.ts</code> (new)</summary>
 
 ```ts
 import { isObject } from "./.internal/isObject";
@@ -849,7 +862,10 @@ export function toNumber(value: unknown): number {
 }
 ```
 
-`lodash/src/toFinite.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/toFinite.ts</code> (new)</summary>
 
 ```ts
 import { toNumber } from "./toNumber";
@@ -870,7 +886,10 @@ export function toFinite(value: unknown): number {
 }
 ```
 
-`lodash/src/toInteger.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/toInteger.ts</code> (new)</summary>
 
 ```ts
 import { toFinite } from "./toFinite";
@@ -883,7 +902,10 @@ export function toInteger(value: unknown): number {
 }
 ```
 
-`lodash/src/slice.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code> (changed)</summary>
 
 ```diff
 @@ -1,4 +1,5 @@
@@ -904,7 +926,10 @@ export function toInteger(value: unknown): number {
   16  }
 ```
 
-`lodash/src/chunk.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code> (changed)</summary>
 
 ```diff
 @@ -1,4 +1,5 @@
@@ -926,7 +951,10 @@ export function toInteger(value: unknown): number {
 
 Only the conversions change. Thanks to 1.2, `baseSlice` didn't need to change at all.
 
-`lodash/src/index.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/index.ts</code> (changed)</summary>
 
 ```diff
 @@ -3,3 +3,6 @@
@@ -938,7 +966,10 @@ Only the conversions change. Thanks to 1.2, `baseSlice` didn't need to change at
 +  8  export { toNumber } from "./toNumber";
 ```
 
-`lodash/test/toNumber.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/toNumber.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -980,7 +1011,10 @@ describe("toNumber", () => {
 });
 ```
 
-`lodash/test/toFinite.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/toFinite.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -1005,7 +1039,10 @@ describe("toFinite", () => {
 });
 ```
 
-`lodash/test/toInteger.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/toInteger.test.ts</code> (new)</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -1026,7 +1063,10 @@ describe("toInteger", () => {
 });
 ```
 
-`lodash/test/slice.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/slice.test.ts</code> (changed)</summary>
 
 ```diff
 @@ -34,6 +34,10 @@
@@ -1042,7 +1082,10 @@ describe("toInteger", () => {
   43    });
 ```
 
-`lodash/test/chunk.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/chunk.test.ts</code> (changed)</summary>
 
 ```diff
 @@ -26,6 +26,10 @@
@@ -1060,6 +1103,8 @@ describe("toInteger", () => {
 
 `as unknown as number` simulates a JavaScript caller: TypeScript would never let a symbol through otherwise. These two tests fail on the 1.2 code with `TypeError: Cannot convert a Symbol value to a number`, and pass on this item's code.
 
+</details>
+
 Run it:
 
 ```sh
@@ -1073,7 +1118,7 @@ Expected: `Test Files  8 passed (8)` and `Tests  36 passed (36)`; typecheck exit
 
 ### Goal and Requirements
 
-As a Lodash user, I want to pass `chunk` or `slice` straight to `map`, so that `map(lists, chunk)` gives the same result as `map(lists, list => chunk(list))`. When `map` calls them with `(value, index, collection)`, the index must not be taken as a size or a position.
+As a Lodash user, I want to pass `chunk` or `slice` straight to `map`, so that `lists.map(chunk)` gives the same result as `lists.map(list => chunk(list))`. When `map` calls them with `(value, index, collection)`, the index must not be taken as a size or a position. This uses the native `Array.prototype.map`: Lodash's own `map` comes in Chapter 3, and it calls the iteratee with the same three arguments, so the guard works for both.
 
 Acceptance checks:
 
@@ -1183,19 +1228,10 @@ Lodash's `eq` implements SameValueZero, the same rule `Map`, `Set` and `includes
 
 ### Code
 
-Files:
+Files (click to expand for the code and notes):
 
-- `lodash/src/.internal/eq.ts` (new)
-- `lodash/src/.internal/isLength.ts` (new)
-- `lodash/src/.internal/isArrayLike.ts` (new)
-- `lodash/src/.internal/isIndex.ts` (new)
-- `lodash/src/.internal/isIterateeCall.ts` (new)
-- `lodash/src/slice.ts` (changed)
-- `lodash/src/chunk.ts` (changed)
-- `lodash/test/slice.test.ts` (changed)
-- `lodash/test/chunk.test.ts` (changed)
-
-`lodash/src/.internal/eq.ts`:
+<details>
+<summary><code>lodash/src/.internal/eq.ts</code> (new)</summary>
 
 ```ts
 export function eq(value: unknown, other: unknown): boolean {
@@ -1203,7 +1239,10 @@ export function eq(value: unknown, other: unknown): boolean {
 }
 ```
 
-`lodash/src/.internal/isLength.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isLength.ts</code> (new)</summary>
 
 ```ts
 const MAX_SAFE_INTEGER = 9007199254740991;
@@ -1220,7 +1259,10 @@ export function isLength(value: unknown): value is number {
 
 A valid length is a non-negative whole number no bigger than `Number.MAX_SAFE_INTEGER` (2^53 − 1). Beyond that, consecutive integers can't all be represented, so indices would stop being exact.
 
-`lodash/src/.internal/isArrayLike.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isArrayLike.ts</code> (new)</summary>
 
 ```ts
 import { isLength } from "./isLength";
@@ -1236,7 +1278,10 @@ export function isArrayLike(value: unknown): value is ArrayLike<unknown> {
 
 Functions are excluded although they have a numeric `length` (their number of declared parameters): a function is not a list.
 
-`lodash/src/.internal/isIndex.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isIndex.ts</code> (new)</summary>
 
 ```ts
 export function isIndex(value: number, length: number): boolean {
@@ -1244,7 +1289,10 @@ export function isIndex(value: number, length: number): boolean {
 }
 ```
 
-`lodash/src/.internal/isIterateeCall.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isIterateeCall.ts</code> (new)</summary>
 
 ```ts
 import { eq } from "./eq";
@@ -1272,7 +1320,10 @@ export function isIterateeCall(
 }
 ```
 
-`lodash/src/slice.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code> (changed)</summary>
 
 ```diff
 @@ -1,4 +1,5 @@
@@ -1300,7 +1351,10 @@ export function isIterateeCall(
 
 `slice` is now line for line the original's.
 
-`lodash/src/chunk.ts`:
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code> (changed)</summary>
 
 ```diff
 @@ -1,11 +1,13 @@
@@ -1322,7 +1376,10 @@ export function isIterateeCall(
 
 This is why 1.1 used an `if`/`else` for `size`: only the condition changes.
 
-`lodash/test/slice.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/slice.test.ts</code> (changed)</summary>
 
 ```diff
 @@ -47,3 +47,18 @@
@@ -1348,7 +1405,10 @@ This is why 1.1 used an `if`/`else` for `size`: only the condition changes.
 
 `lists.map(slice)` doesn't compile (see the Analysis section), so the test casts `slice` to the shape `map` calls it with, the way a JavaScript caller would use it.
 
-`lodash/test/chunk.test.ts`:
+</details>
+
+<details>
+<summary><code>lodash/test/chunk.test.ts</code> (changed)</summary>
 
 ```diff
 @@ -39,3 +39,16 @@
@@ -1371,6 +1431,8 @@ This is why 1.1 used an `if`/`else` for `size`: only the condition changes.
 ```
 
 No cast needed here: `lists.map(chunk)` compiles, which is exactly why the runtime guard matters.
+
+</details>
 
 Run it:
 

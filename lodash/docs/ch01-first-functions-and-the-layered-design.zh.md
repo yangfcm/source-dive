@@ -125,17 +125,10 @@ while (index < length) {
 
 ### 代码
 
-文件：
+文件（点击展开查看代码和说明）：
 
-- `lodash/src/compact.ts`（新建）
-- `lodash/src/slice.ts`（新建）
-- `lodash/src/chunk.ts`（新建）
-- `lodash/src/index.ts`（修改）
-- `lodash/test/compact.test.ts`（新建）
-- `lodash/test/slice.test.ts`（新建）
-- `lodash/test/chunk.test.ts`（新建）
-
-`lodash/src/compact.ts`：
+<details>
+<summary><code>lodash/src/compact.ts</code>（新建）</summary>
 
 ```ts
 type Falsey = null | undefined | false | "" | 0 | 0n;
@@ -161,7 +154,10 @@ export function compact<T>(
 }
 ```
 
-`lodash/src/slice.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code>（新建）</summary>
 
 ```ts
 export function slice<T>(
@@ -199,7 +195,10 @@ export function slice<T>(
 
 `>>> 0` 是无符号右移 0 位。它把一个数转换成 32 位无符号整数，和数组下标的范围一样，任何奇怪的值（`NaN`、负数）都会变成合法的数字。经过上面的截断之后，这些值其实已经合法了；这次移位是一个很便宜的保证：`Array(length)` 拿到的一定是合法长度，循环里的偏移量一定是整数。
 
-`lodash/src/chunk.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code>（新建）</summary>
 
 ```ts
 import { slice } from "./slice";
@@ -230,7 +229,10 @@ export function chunk<T>(
 
 `size` 的 `if` / `else` 现在看起来有点啰嗦；1.4 只会改它的条件。`Math.max(…, 0)` 把负数 size 变成 `0`，接着 `size < 1` 的检查返回 `[]`。
 
-`lodash/src/index.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/index.ts</code>（修改）</summary>
 
 ```diff
 @@ -1 +1,5 @@
@@ -241,7 +243,10 @@ export function chunk<T>(
 +  5  export { slice } from "./slice";
 ```
 
-`lodash/test/compact.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/compact.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -274,7 +279,10 @@ describe("compact", () => {
 });
 ```
 
-`lodash/test/slice.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/slice.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -326,7 +334,10 @@ describe("slice", () => {
 
 dense array 的测试两边都检查了：我们的 `slice` 填上了下标 1，原生的 `slice` 保留了空位。如果第二个断言哪天不成立了，这个测试就等于什么都没测。
 
-`lodash/test/chunk.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/chunk.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -367,6 +378,8 @@ describe("chunk", () => {
   });
 });
 ```
+
+</details>
 
 运行：
 
@@ -479,14 +492,10 @@ function baseSlice(array, start, end) {
 
 ### 代码
 
-文件：
+文件（点击展开查看代码和说明）：
 
-- `lodash/src/.internal/baseSlice.ts`（新建）
-- `lodash/src/slice.ts`（修改）
-- `lodash/src/chunk.ts`（修改）
-- `lodash/test/baseSlice.test.ts`（新建）
-
-`lodash/src/.internal/baseSlice.ts`：
+<details>
+<summary><code>lodash/src/.internal/baseSlice.ts</code>（新建）</summary>
 
 ```ts
 export function baseSlice<T>(
@@ -517,7 +526,10 @@ export function baseSlice<T>(
 
 这就是 1.1 的 `slice` 的中间和结尾部分，原样搬了过来。
 
-`lodash/src/slice.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code>（修改）</summary>
 
 ```diff
 @@ -1,3 +1,5 @@
@@ -557,7 +569,10 @@ export function baseSlice<T>(
 
 `slice` 里剩下的正好是公开函数的职责：`null` 检查、默认值和类型转换。`length` 改成了 `const`，因为 `slice` 不再复用它。
 
-`lodash/src/chunk.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code>（修改）</summary>
 
 ```diff
 @@ -1,4 +1,4 @@
@@ -579,7 +594,10 @@ export function baseSlice<T>(
 
 `chunk` 已经检查过 `array` 和 `size`，而 `index` 和 `index + size` 一定是非负整数，所以满足 `baseSlice` 的契约。这就是验收用例 4。
 
-`lodash/test/baseSlice.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/baseSlice.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -597,6 +615,8 @@ describe("baseSlice", () => {
   });
 });
 ```
+
+</details>
 
 运行：
 
@@ -775,23 +795,10 @@ function toInteger(value) {
 
 ### 代码
 
-文件：
+文件（点击展开查看代码和说明）：
 
-- `lodash/src/.internal/isObject.ts`（新建）
-- `lodash/src/.internal/isSymbol.ts`（新建）
-- `lodash/src/toNumber.ts`（新建）
-- `lodash/src/toFinite.ts`（新建）
-- `lodash/src/toInteger.ts`（新建）
-- `lodash/src/slice.ts`（修改）
-- `lodash/src/chunk.ts`（修改）
-- `lodash/src/index.ts`（修改）
-- `lodash/test/toNumber.test.ts`（新建）
-- `lodash/test/toFinite.test.ts`（新建）
-- `lodash/test/toInteger.test.ts`（新建）
-- `lodash/test/slice.test.ts`（修改）
-- `lodash/test/chunk.test.ts`（修改）
-
-`lodash/src/.internal/isObject.ts`：
+<details>
+<summary><code>lodash/src/.internal/isObject.ts</code>（新建）</summary>
 
 ```ts
 export function isObject(value: unknown): value is object {
@@ -802,7 +809,10 @@ export function isObject(value: unknown): value is object {
 
 `typeof null` 是 `"object"`，所以要检查 `value != null`。函数也算对象：它们可以有属性，也有 `valueOf`。
 
-`lodash/src/.internal/isSymbol.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isSymbol.ts</code>（新建）</summary>
 
 ```ts
 const objectToString = Object.prototype.toString;
@@ -817,7 +827,10 @@ export function isSymbol(value: unknown): value is symbol | Symbol {
 }
 ```
 
-`lodash/src/toNumber.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/toNumber.ts</code>（新建）</summary>
 
 ```ts
 import { isObject } from "./.internal/isObject";
@@ -852,7 +865,10 @@ export function toNumber(value: unknown): number {
 }
 ```
 
-`lodash/src/toFinite.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/toFinite.ts</code>（新建）</summary>
 
 ```ts
 import { toNumber } from "./toNumber";
@@ -873,7 +889,10 @@ export function toFinite(value: unknown): number {
 }
 ```
 
-`lodash/src/toInteger.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/toInteger.ts</code>（新建）</summary>
 
 ```ts
 import { toFinite } from "./toFinite";
@@ -886,7 +905,10 @@ export function toInteger(value: unknown): number {
 }
 ```
 
-`lodash/src/slice.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code>（修改）</summary>
 
 ```diff
 @@ -1,4 +1,5 @@
@@ -907,7 +929,10 @@ export function toInteger(value: unknown): number {
   16  }
 ```
 
-`lodash/src/chunk.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code>（修改）</summary>
 
 ```diff
 @@ -1,4 +1,5 @@
@@ -929,7 +954,10 @@ export function toInteger(value: unknown): number {
 
 只有转换的部分变了。得益于 1.2 的分层，`baseSlice` 一行都不用改。
 
-`lodash/src/index.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/index.ts</code>（修改）</summary>
 
 ```diff
 @@ -3,3 +3,6 @@
@@ -941,7 +969,10 @@ export function toInteger(value: unknown): number {
 +  8  export { toNumber } from "./toNumber";
 ```
 
-`lodash/test/toNumber.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/toNumber.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -983,7 +1014,10 @@ describe("toNumber", () => {
 });
 ```
 
-`lodash/test/toFinite.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/toFinite.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -1008,7 +1042,10 @@ describe("toFinite", () => {
 });
 ```
 
-`lodash/test/toInteger.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/toInteger.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -1029,7 +1066,10 @@ describe("toInteger", () => {
 });
 ```
 
-`lodash/test/slice.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/slice.test.ts</code>（修改）</summary>
 
 ```diff
 @@ -34,6 +34,10 @@
@@ -1045,7 +1085,10 @@ describe("toInteger", () => {
   43    });
 ```
 
-`lodash/test/chunk.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/chunk.test.ts</code>（修改）</summary>
 
 ```diff
 @@ -26,6 +26,10 @@
@@ -1063,6 +1106,8 @@ describe("toInteger", () => {
 
 `as unknown as number` 是在模拟 JavaScript 调用者：不这样写，TypeScript 根本不会让一个 symbol 传进去。这两个测试在 1.2 的代码上会失败，报 `TypeError: Cannot convert a Symbol value to a number`；在这一项的代码上通过。
 
+</details>
+
 运行：
 
 ```sh
@@ -1076,7 +1121,7 @@ npm run typecheck
 
 ### 目标与需求
 
-作为 Lodash 的使用者，我想把 `chunk` 或 `slice` 直接传给 `map`，让 `map(lists, chunk)` 和 `map(lists, list => chunk(list))` 得到同样的结果。`map` 用 `(value, index, collection)` 调用它们时，index 不能被当成 size 或者位置。
+作为 Lodash 的使用者，我想把 `chunk` 或 `slice` 直接传给 `map`，让 `lists.map(chunk)` 和 `lists.map(list => chunk(list))` 得到同样的结果。`map` 用 `(value, index, collection)` 调用它们时，index 不能被当成 size 或者位置。因为到目前我们还没有实现Lodash的`map`函数，所以这里用原生的 `Array.prototype.map`.Lodash 自己的 `map` 调用 iteratee 时传的三个参数和原生 `map` 一样，所以 guard 对两者都有效。
 
 验收用例：
 
@@ -1086,18 +1131,22 @@ npm run typecheck
 
 ### 需求理解与分析
 
-**问题出在哪里。** `map` 调用回调时传三个参数：元素、它的下标和整个集合。直接传函数，`lists.map(chunk)`，意味着每次调用都是 `chunk(list, index, lists)`：
+**问题出在哪里。** `map` 调用回调时传三个参数：元素、它的下标和整个集合。直接传函数，`lists.map(chunk)`，意味着每次调用都是 `chunk(list, index, lists)`，像下面的例子：
 
 ```js
 [
   [1, 2],
   [3, 4, 5],
 ].map(chunk);
-// chunk([1, 2], 0, lists)    → size 0 → []
-// chunk([3, 4, 5], 1, lists) → size 1 → [[3], [4], [5]]
 ```
+相当于：
+```js
+chunk([1, 2], 0, lists)    //  size 0 → []
+chunk([3, 4, 5], 1, lists) //  size 1 → [[3], [4], [5]]
+```
+由于没有guard 第二个参数0，和 1是`map` 函数传进来的index，但`chunk` 函数中，这个位置其实是size，所以就会获得意外的结果。
 
-第一个结果是空的，第二个看起来对只是碰巧。原生方法里有一个同样出名的陷阱：`["1", "2", "3"].map(parseInt)` 得到 `[1, NaN, NaN]`，因为下标变成了 `parseInt` 的进制参数（radix）。
+原生方法里有一个同样出名的陷阱：`["1", "2", "3"].map(parseInt)` 得到 `[1, NaN, NaN]`，因为下标变成了 `parseInt` 的进制参数（radix）。
 
 **思路：认出这种调用。** `map` 调用函数时，三个参数之间有一个能暴露身份的关系：第三个参数是集合，第二个是这个集合的合法下标，而这个下标上的元素正是第一个参数。也就是 `collection[index] === value`。像 `chunk(list, 2)` 这样的正常调用不会是这个样子。所以函数可以检查这个关系，如果成立，就忽略第二个参数。
 
@@ -1190,19 +1239,10 @@ Lodash 的 `eq` 实现的是 SameValueZero，和 `Map`、`Set`、`includes` 用�
 
 ### 代码
 
-文件：
+文件（点击展开查看代码和说明）：
 
-- `lodash/src/.internal/eq.ts`（新建）
-- `lodash/src/.internal/isLength.ts`（新建）
-- `lodash/src/.internal/isArrayLike.ts`（新建）
-- `lodash/src/.internal/isIndex.ts`（新建）
-- `lodash/src/.internal/isIterateeCall.ts`（新建）
-- `lodash/src/slice.ts`（修改）
-- `lodash/src/chunk.ts`（修改）
-- `lodash/test/slice.test.ts`（修改）
-- `lodash/test/chunk.test.ts`（修改）
-
-`lodash/src/.internal/eq.ts`：
+<details>
+<summary><code>lodash/src/.internal/eq.ts</code>（新建）</summary>
 
 ```ts
 export function eq(value: unknown, other: unknown): boolean {
@@ -1210,7 +1250,10 @@ export function eq(value: unknown, other: unknown): boolean {
 }
 ```
 
-`lodash/src/.internal/isLength.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isLength.ts</code>（新建）</summary>
 
 ```ts
 const MAX_SAFE_INTEGER = 9007199254740991;
@@ -1227,7 +1270,10 @@ export function isLength(value: unknown): value is number {
 
 合法的长度是不超过 `Number.MAX_SAFE_INTEGER`（2^53 − 1）的非负整数。超过这个值，相邻的整数就不能全部精确表示，下标也就不再精确了。
 
-`lodash/src/.internal/isArrayLike.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isArrayLike.ts</code>（新建）</summary>
 
 ```ts
 import { isLength } from "./isLength";
@@ -1243,7 +1289,10 @@ export function isArrayLike(value: unknown): value is ArrayLike<unknown> {
 
 函数被排除在外，虽然它们也有数字类型的 `length`（声明的参数个数）：函数不是列表。
 
-`lodash/src/.internal/isIndex.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isIndex.ts</code>（新建）</summary>
 
 ```ts
 export function isIndex(value: number, length: number): boolean {
@@ -1251,7 +1300,10 @@ export function isIndex(value: number, length: number): boolean {
 }
 ```
 
-`lodash/src/.internal/isIterateeCall.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/.internal/isIterateeCall.ts</code>（新建）</summary>
 
 ```ts
 import { eq } from "./eq";
@@ -1279,7 +1331,10 @@ export function isIterateeCall(
 }
 ```
 
-`lodash/src/slice.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/slice.ts</code>（修改）</summary>
 
 ```diff
 @@ -1,4 +1,5 @@
@@ -1307,7 +1362,10 @@ export function isIterateeCall(
 
 现在的 `slice` 和原项目逐行对应。
 
-`lodash/src/chunk.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/chunk.ts</code>（修改）</summary>
 
 ```diff
 @@ -1,11 +1,13 @@
@@ -1329,7 +1387,10 @@ export function isIterateeCall(
 
 这就是 1.1 给 `size` 写 `if` / `else` 的原因：现在只需要改它的条件。
 
-`lodash/test/slice.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/slice.test.ts</code>（修改）</summary>
 
 ```diff
 @@ -47,3 +47,18 @@
@@ -1355,7 +1416,10 @@ export function isIterateeCall(
 
 `lists.map(slice)` 无法通过编译（见「需求理解与分析」一节），所以测试把 `slice` 断言成 `map` 调用它时的形状，模拟 JavaScript 调用者的用法。
 
-`lodash/test/chunk.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/chunk.test.ts</code>（修改）</summary>
 
 ```diff
 @@ -39,3 +39,16 @@
@@ -1378,6 +1442,8 @@ export function isIterateeCall(
 ```
 
 这里不需要类型断言：`lists.map(chunk)` 能通过编译，这正是运行时 guard 重要的原因。
+
+</details>
 
 运行：
 

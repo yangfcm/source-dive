@@ -1,22 +1,23 @@
 # 第 0 章 工程搭建
 
-这一章的目的是搭一个项目脚手架，包括：`package.json`、TypeScript 配置、测试工具和入口文件。这一章不涉及具体 Lodash 函数。
+这一章的目的是搭一个项目脚手架，包括：`package.json`、TypeScript 配置、测试工具和入口文件。不涉及具体 Lodash 函数。
 
 ## 0.1 `package.json`、TypeScript、Vitest，入口文件 `src/index.ts`
 
 ### 目标与需求
 
-作为一个从零重写 Lodash 的学习者，我想要一个 TypeScript 项目：一条命令跑测试，另一条命令检查类型。这样后面每一章加一个函数和它的测试，可以马上得到反馈。
+作为一个从零重写 Lodash 的学习者，我想要一个 TypeScript 项目：一条命令跑测试，另一条命令检查类型。
 
 验收用例：
 
-1. `npm install` 之后运行 `npm test` → Vitest 找到 `test/index.test.ts`，报告 1 个测试通过。
-2. `npm run typecheck` → 退出码为 0，没有任何输出。
-3. `test/index.test.ts` 从 `../src/index` 导入 `VERSION`，不写文件扩展名，导入能正常解析。
+1. `npm install` - 安装依赖
+2. `npm test` - 运行唯一的一个测试文件 `test/index.test.ts`，能测试通过。
+3. `npm run typecheck` - 退出码为 0，没有任何输出。
+4. `test/index.test.ts` 从 `../src/index` 导入 `VERSION`，不写文件扩展名，导入能正常解析。
 
 ### 需求理解与分析
 
-**对一个工具库来说，“工程搭建”意味着什么。** 开发者通过以下方式使用Lodash暴露出来的函数：例如`import { chunk } from 'lodash-es'` ，或者`require('lodash')` ，或者通过 `<script>` 标签能得到全局变量 `_`。一个库的工程设置决定了别人怎样使用它的代码。目前唯一的使用者是我们自己的测试，所以这一章只需要做一件事：在 `src/` 写一个函数，在 `test/` 写一个测试，然后运行。
+**对一个工具库来说，“工程搭建”意味着什么。** 用户可以通过以下方式使用Lodash暴露出来的函数：`import { chunk } from 'lodash-es'` ，或者`require('lodash')` ，或者通过 `<script>` 标签能得到全局变量 `_`。一个库的工程设置决定了别人怎样使用它的代码。目前唯一的使用者是测试文件。这一章只需要做一件事：在 `src/` 写一个函数，在 `test/` 写一个测试，然后运行。
 
 **原项目怎么解决“代码怎么出去”。** Lodash 4 写成的时候，还没有哪个模块系统胜出。看 `lodash.js`（4.17.21）的开头：
 
@@ -81,7 +82,7 @@ else if (freeModule) {
 - `!exports.nodeType` 防的是浏览器的一个怪行为：`id="exports"` 的元素会变成名叫 `exports` 的全局变量。没有这个检查，Lodash 会把自己挂到一个 DOM 节点上。
 - 结尾先检查 AMD，再检查 CommonJS，最后退回到全局变量。注释说明了这个顺序：r.js 这类构建优化器会查找这个固定的 `define` 写法，所以它必须放在最前面。
 
-这是一个 UMD（Universal Module Definition）wrapper，每一行都是因为当时不知道代码会运行在什么环境里。到了 2026 年，环境是确定的：原生 ES modules（ESM）在 Node 和所有浏览器里都能运行，打包工具也都支持。所以我们不写 wrapper，从第一天起就写 ESM。后面会回到发布的问题（`lodash` 和 `lodash-es`、按函数发布的包）。
+这是一个 UMD（Universal Module Definition）wrapper，每一行都是因为当时不知道代码会运行在什么环境里。现在运行环境是确定的：原生 ES modules（ESM）在 Node 和所有浏览器里都能运行，打包工具也都支持，所以这个项目不写 wrapper，直接使用ESM。后面会回到发布的问题（`lodash` 和 `lodash-es`、按函数发布的包）。
 
 **工程搭建依赖的几个概念。**
 
@@ -130,17 +131,10 @@ else if (freeModule) {
 
 ### 代码
 
-文件：
+文件（点击展开查看代码和说明）：
 
-- `lodash/package.json`（新建）
-- `lodash/.npmrc`（新建）
-- `lodash/.nvmrc`（新建）
-- `lodash/tsconfig.json`（新建）
-- `lodash/.gitignore`（新建）
-- `lodash/src/index.ts`（新建）
-- `lodash/test/index.test.ts`（新建）
-
-`lodash/package.json`：
+<details>
+<summary><code>lodash/package.json</code>（新建）</summary>
 
 ```json
 {
@@ -168,7 +162,10 @@ else if (freeModule) {
 
 `engines` 声明项目支持哪些 Node 版本。单独使用时，npm 只把它当作建议：Node 版本不对时，`npm install` 打印一条 `EBADENGINE` 警告，然后照常安装。`npm test` 这类 `npm run` 命令从不检查它。
 
-`lodash/.npmrc`：
+</details>
+
+<details>
+<summary><code>lodash/.npmrc</code>（新建）</summary>
 
 ```ini
 engine-strict=true
@@ -181,7 +178,10 @@ npm error notsup Required: {"node":">=24"}
 npm error notsup Actual:   {"npm":"10.8.2","node":"v20.19.4"}
 ```
 
-`lodash/.nvmrc`：
+</details>
+
+<details>
+<summary><code>lodash/.nvmrc</code>（新建）</summary>
 
 ```
 24
@@ -189,7 +189,10 @@ npm error notsup Actual:   {"npm":"10.8.2","node":"v20.19.4"}
 
 `engines` 只检查版本，不会切换版本。负责切换的是 `.nvmrc`：在 `lodash/` 里运行 `nvm use`，nvm 会选用已安装的最新 24.x。如果连 Node 25 及以后的版本也想排除，就把 `engines` 里的 `">=24"` 改成 `"24.x"`。
 
-`lodash/tsconfig.json`：
+</details>
+
+<details>
+<summary><code>lodash/tsconfig.json</code>（新建）</summary>
 
 ```json
 {
@@ -209,13 +212,19 @@ npm error notsup Actual:   {"npm":"10.8.2","node":"v20.19.4"}
 
 `include` 同时包含 `src` 和 `test`，所以 typecheck 也能发现测试里用错参数调用函数的问题。`skipLibCheck` 跳过对 `node_modules` 里 `.d.ts` 文件的类型检查：那些错误不归我们修，检查它们也很慢。
 
-`lodash/.gitignore`：
+</details>
+
+<details>
+<summary><code>lodash/.gitignore</code>（新建）</summary>
 
 ```gitignore
 node_modules/
 ```
 
-`lodash/src/index.ts`：
+</details>
+
+<details>
+<summary><code>lodash/src/index.ts</code>（新建）</summary>
 
 ```ts
 export const VERSION = "0.0.0";
@@ -223,7 +232,10 @@ export const VERSION = "0.0.0";
 
 原项目在 `lodash.js` 开头写了 `var VERSION = '4.17.21'`，然后设置 `lodash.VERSION = VERSION`，由构建工具保证这个字符串和 `package.json` 一致。我们直接写死；保持同步是第 13 章发布时要处理的问题。
 
-`lodash/test/index.test.ts`：
+</details>
+
+<details>
+<summary><code>lodash/test/index.test.ts</code>（新建）</summary>
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -237,6 +249,8 @@ describe("entry", () => {
 ```
 
 不带扩展名的 import 就是验收用例 3：如果模块解析配置错了，这个文件在任何测试运行之前就会加载失败。测试本身对应用例 1。
+
+</details>
 
 运行：
 

@@ -15,7 +15,7 @@ The user names a project (`jquery`, `lodash`, `vue`, ...) and a target: a chapte
 
 1. Read the target's Code section in the zh doc: the user edits the zh doc, so it is the source of truth. Also read the target's Goal and Requirements section for the acceptance checks.
 2. Run `python3 -I .claude/skills/sync-zh-doc/scripts/compare_docs.py <doc.zh.md>`. For a code block of the target's Code section that differs in content between zh and en, show both versions, ask which to use, and leave that file until the user answers. Formatting-only differences don't matter here.
-3. From the file list and the blocks, build the **expected state** of each file:
+3. The file list is the Code section's accordions: each `<details>` is one file, its `<summary>` gives the path and status (new/changed), and its body holds that file's blocks. From them, build the **expected state** of each file:
    - A whole-file block is the expected file.
    - A diff block changes an existing file. Each line is a marker (` ` context, `+` added, `-` removed), then the line number in the resulting file (none on `-` lines), then the code. The expected state of a hunk is its context and `+` lines; its before state is its context and `-` lines.
 
