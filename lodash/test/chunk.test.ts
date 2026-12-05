@@ -39,3 +39,16 @@ describe("chunk", () => {
     expect(chunk(undefined)).toEqual([]);
   });
 });
+
+describe("chunk as an iteratee", () => {
+  it("ignores the index when map calls it", () => {
+    expect([[1, 2], [3, 4, 5]].map(chunk)).toEqual([
+      [[1], [2]],
+      [[3], [4], [5]],
+    ]);
+  });
+
+  it("keeps an explicit size when the third argument is not the collection", () => {
+    expect(chunk([1, 2, 3], 2, {})).toEqual([[1, 2], [3]]);
+  });
+});

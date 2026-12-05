@@ -154,8 +154,6 @@ export function compact<T>(
 }
 ```
 
-`result[resIndex++] = value` type-checks without a cast because, inside `if (value)`, TypeScript has already removed the falsey types from `value`.
-
 </details>
 
 <details>
@@ -1114,11 +1112,11 @@ npm run typecheck
 
 Expected: `Test Files  8 passed (8)` and `Tests  36 passed (36)`; typecheck exits with code 0.
 
-## 1.4 The `guard` Parameter: Why `_.map(arr, _.chunk)` Doesn't Treat The Index As The Size
+## 1.4 The `guard` Parameter
 
 ### Goal and Requirements
 
-As a Lodash user, I want to pass `chunk` or `slice` straight to `map`, so that `lists.map(chunk)` gives the same result as `lists.map(list => chunk(list))`. When `map` calls them with `(value, index, collection)`, the index must not be taken as a size or a position. This uses the native `Array.prototype.map`: Lodash's own `map` comes in Chapter 3, and it calls the iteratee with the same three arguments, so the guard works for both.
+As a Lodash user, I want to pass `chunk` or `slice` straight to `map`, so that `lists.map(chunk)` gives the same result as `lists.map(list => chunk(list))`. When `map` calls them with `(value, index, collection)`, the index must not be taken as a size or a position.
 
 Acceptance checks:
 
@@ -1128,17 +1126,27 @@ Acceptance checks:
 
 ### Analysis
 
-**What goes wrong.** `map` calls its callback with three arguments: the element, its index and the whole collection. Passing a function directly, `lists.map(chunk)`, means each call is `chunk(list, index, lists)`:
+**What goes wrong.** `map` calls its callback with three arguments: the element, its index and the whole collection. Passing a function directly, `lists.map(chunk)`, means each call is `chunk(list, index, lists)`. For example:
 
 ```js
-[[1, 2], [3, 4, 5]].map(chunk);
-// chunk([1, 2], 0, lists)    → size 0 → []
-// chunk([3, 4, 5], 1, lists) → size 1 → [[3], [4], [5]]
+[
+  [1, 2],
+  [3, 4, 5],
+].map(chunk);
 ```
 
-The first result is empty and the second only looks right by luck. The same trap is famous with native methods: `["1", "2", "3"].map(parseInt)` gives `[1, NaN, NaN]`, because the index becomes `parseInt`'s radix.
+is the same as:
 
-**The idea: recognize the call.** When `map` calls a function, the three arguments have a tell-tale relationship: the third is the collection, the second is a valid index into it, and the element at that index is the first argument. That is, `collection[index] === value`. A normal call like `chunk(list, 2)` doesn't look like that. So the function can check for it and, if it matches, ignore the second argument.
+```js
+chunk([1, 2], 0, lists)    //  size 0 → []
+chunk([3, 4, 5], 1, lists) //  size 1 → [[3], [4], [5]]
+```
+
+Here the second arguments, `0` and `1`, are the indexes `map` passes in, but in `chunk` that position is the size, so the results are wrong.
+
+The same trap is famous with native methods: `["1", "2", "3"].map(parseInt)` gives `[1, NaN, NaN]`, because the index becomes `parseInt`'s radix.
+
+**The idea: recognize the call.** To tell a call from `map`, the function checks how the three arguments relate: the third is the collection, the second is a valid index into it, and the element at that index is the first argument. That is, `collection[index] === value`. If it holds, the function ignores the second argument.
 
 This is what the original's `isIterateeCall` checks:
 
@@ -1239,6 +1247,14 @@ export function eq(value: unknown, other: unknown): boolean {
 }
 ```
 
+It compares two values for equality, and counts two `NaN`s as equal (in JS, `NaN !== NaN`). Some notes:
+
+1. The global `isNaN` won't do here: it converts its argument to a number first, so many values return `true`, for example `isNaN("abc") // true` and `isNaN({}) // true`.
+2. `Number.isNaN` doesn't convert its argument and returns `true` only for an actual `NaN`, so it does the same job. The function could also be written as `value === other || (Number.isNaN(value) && Number.isNaN(other))`.
+3. The code above is Lodash's own form. Lodash writes it this way for compatibility: `Number.isNaN` only arrived in ES2015.
+4. This comparison is exactly the rule `includes`, `Map` and `Set` use. For example, `new Set([0, -0, NaN, NaN, -NaN])` is the same as `new Set([0, NaN])`.
+5. A one-line comparison function leads to this many ideas. Reading the code alone, without AI and without anyone to guide me, I couldn't have gone this deep.
+
 </details>
 
 <details>
@@ -1259,6 +1275,10 @@ export function isLength(value: unknown): value is number {
 
 A valid length is a non-negative whole number no bigger than `Number.MAX_SAFE_INTEGER` (2^53 − 1). Beyond that, consecutive integers can't all be represented, so indices would stop being exact.
 
+Notes:
+
+1. Also for compatibility, `MAX_SAFE_INTEGER` isn't written as `Number.MAX_SAFE_INTEGER` (ES2015) or `2**53-1` (ES2016). `Math.pow(2, 53) - 1` would work, but it's a computation; the source uses a literal, which is the simplest and avoids computing at runtime.
+
 </details>
 
 <details>
@@ -1277,6 +1297,12 @@ export function isArrayLike(value: unknown): value is ArrayLike<unknown> {
 ```
 
 Functions are excluded although they have a numeric `length` (their number of declared parameters): a function is not a list.
+
+Notes:
+
+1. `value != null` rules out both `null` and `undefined`.
+2. In `typeof value != "function"`, `typeof` always returns a string, so `!=` and `!==` give exactly the same result.
+3. Front-end engineers are told again and again to use `===` and avoid `==`, but Lodash uses `==` and `!=` a lot. It's partly the library's style, and it also pays off: shorter code makes the library smaller.
 
 </details>
 
@@ -1348,8 +1374,6 @@ export function isIterateeCall(
   21    return baseSlice(array, start, end);
   22  }
 ```
-
-`slice` is now line for line the original's.
 
 </details>
 

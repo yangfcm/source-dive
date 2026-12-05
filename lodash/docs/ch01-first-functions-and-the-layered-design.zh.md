@@ -1117,11 +1117,11 @@ npm run typecheck
 
 预期结果：`Test Files  8 passed (8)` 和 `Tests  36 passed (36)`；typecheck 退出码为 0。
 
-## 1.4 `guard` 参数：为什么 `_.map(arr, _.chunk)` 这种写法不会把 index 误当成 size
+## 1.4 `guard`参数
 
 ### 目标与需求
 
-作为 Lodash 的使用者，我想把 `chunk` 或 `slice` 直接传给 `map`，让 `lists.map(chunk)` 和 `lists.map(list => chunk(list))` 得到同样的结果。`map` 用 `(value, index, collection)` 调用它们时，index 不能被当成 size 或者位置。因为到目前我们还没有实现Lodash的`map`函数，所以这里用原生的 `Array.prototype.map`.Lodash 自己的 `map` 调用 iteratee 时传的三个参数和原生 `map` 一样，所以 guard 对两者都有效。
+作为 Lodash 的使用者，我想把 `chunk` 或 `slice` 能够直接传给 `map`，让 `lists.map(chunk)` 和 `lists.map(list => chunk(list))` 得到同样的结果。`map` 用 `(value, index, collection)` 调用它们时，index 不能被当成 size 或者位置。
 
 验收用例：
 
@@ -1131,7 +1131,7 @@ npm run typecheck
 
 ### 需求理解与分析
 
-**问题出在哪里。** `map` 调用回调时传三个参数：元素、它的下标和整个集合。直接传函数，`lists.map(chunk)`，意味着每次调用都是 `chunk(list, index, lists)`，像下面的例子：
+**问题出在哪里。** `map` 调用回调函数时会传入三个参数：元素、下标和整个集合。如果直接传函数，`lists.map(chunk)`，意味着调用都是 `chunk(list, index, lists)`，像下面的例子：
 
 ```js
 [
@@ -1144,11 +1144,11 @@ npm run typecheck
 chunk([1, 2], 0, lists)    //  size 0 → []
 chunk([3, 4, 5], 1, lists) //  size 1 → [[3], [4], [5]]
 ```
-由于没有guard 第二个参数0，和 1是`map` 函数传进来的index，但`chunk` 函数中，这个位置其实是size，所以就会获得意外的结果。
+在这里，第二个参数`0`和`1`是`map`函数传进来的index，但`chunk` 函数中，这个位置其实是size，所以就会获得意外的结果。
 
 原生方法里有一个同样出名的陷阱：`["1", "2", "3"].map(parseInt)` 得到 `[1, NaN, NaN]`，因为下标变成了 `parseInt` 的进制参数（radix）。
 
-**思路：认出这种调用。** `map` 调用函数时，三个参数之间有一个能暴露身份的关系：第三个参数是集合，第二个是这个集合的合法下标，而这个下标上的元素正是第一个参数。也就是 `collection[index] === value`。像 `chunk(list, 2)` 这样的正常调用不会是这个样子。所以函数可以检查这个关系，如果成立，就忽略第二个参数。
+**思路：认出这种调用。** `map` 调用函数时，需要检查三个参数的关系，即：第三个参数是集合，第二个是这个集合的合法下标，而这个下标上的元素正是第一个参数。也就是 `collection[index] === value`。如果成立，就忽略第二个参数。
 
 原项目的 `isIterateeCall` 检查的就是这个：
 
@@ -1202,7 +1202,8 @@ Lodash 的 `eq` 实现的是 SameValueZero，和 `Map`、`Set`、`includes` 用�
 
 **边界情况。**
 
-- **可能误判，但几乎不会发生。** 手写的 `chunk(lists[1], 1, lists)` 看起来和 iteratee 调用一模一样，不过两种情况下 size 都是 `1`。几乎没有人会故意给 `chunk` 传第三个参数，所以这个技巧在实践中是安全的。
+- **可能误判，但几乎不会发生。** 手写的 `chunk(lists[1], 1, lists)` 看起来和 iteratee 调用一模一样，不过两种情况下 size 都是 `1`。几乎没有人会故意给 `chunk` 传第三个参数，所以这个方法在实践中是安全的。
+
 - **第三个参数不是集合**（`chunk([1, 2, 3], 2, {})`）：`{}` 不是 array-like，`isIterateeCall` 返回 `false`，显式传入的 size 生效。
 
 **TypeScript 能发现什么，不能发现什么。** 按我们的类型定义，`lists.map(slice)` 是一个编译错误：`map` 会把 `number[][]` 作为 `end` 传进去，而 `end` 的类型是 `number`。运行时 guard 要拦住的这个 bug，TypeScript 已经提前拦住了。但 `lists.map(chunk)` 能通过编译：下标是 `number`，而 `size` 正好接受数字。所以即使在 TypeScript 里，`chunk` 也需要它的 guard。
@@ -1250,6 +1251,14 @@ export function eq(value: unknown, other: unknown): boolean {
 }
 ```
 
+比较两个值是否相等，包括两个值都是`NaN`（在JS中 `NaN !== NaN`）。几个注意点：
+1. 不能使用函数`isNaN` ,这个函数会试图把参数转换成数字再判断，所以很多值都会返回True，比如 `isNaN("abc") // true`, `isNaN({}) // true` 等等。
+2. 函数 `Number.isNaN` 不做类型转换，只有真正的`NaN` 才返回true，能达到函数同样的目的，所以上面的函数也可以写成：`value === other || (Number.isNaN(value) && Number.isNaN(other))`
+3. 这里使用了Lodash的官方写法。Lodash这么写是出于兼容性的考虑因为`Number.isNaN`是ES2015才引入的方法，
+4. 这个比较正是`includes`、`Map`、`Set`的比较规则。例如：`new Set([0, -0, NaN, NaN, -NaN])` 等价于 `new Set([0, NaN])`
+5. 一个简单的比较函数居然能引出这么多知识点。如果不借助AI，单靠个人阅读代码而没有他人的指导，是不可能达到这个深度的。
+
+
 </details>
 
 <details>
@@ -1270,6 +1279,10 @@ export function isLength(value: unknown): value is number {
 
 合法的长度是不超过 `Number.MAX_SAFE_INTEGER`（2^53 − 1）的非负整数。超过这个值，相邻的整数就不能全部精确表示，下标也就不再精确了。
 
+注意点：
+1. 同样出于兼容性考虑 MAX_SAFE_INTEGER 没有写成 `Number.MAX_SAFE_INTEGER`(ES2015) 或 `2**53-1` (ES2016)。可以写成：`Math.pow(2, 53) - 1`，但涉及到了计算，源代码使用字面量最为简单直接，并避免了运行时计算。
+
+
 </details>
 
 <details>
@@ -1288,6 +1301,11 @@ export function isArrayLike(value: unknown): value is ArrayLike<unknown> {
 ```
 
 函数被排除在外，虽然它们也有数字类型的 `length`（声明的参数个数）：函数不是列表。
+
+注意点：
+1. `value != null` 排除了value是 `null` 和 `undefined`。
+2. `typeof value != "function"`这一条中，`typeof` 永远返回字符串，所以 `!=` 和 `!==` 结果完全一样。
+3. 对于前端工程师，我们被多次教导尽可能使用 `===`而避免使用 `==`，但通过研究Lodash库，可以发现它大量使用了 `==` 和 `!=` ，这既是它的一种风格，同时也带来了收益，即通过尽可能短的代码，使得库的体积更小。
 
 </details>
 
@@ -1358,9 +1376,7 @@ export function isIterateeCall(
 + 20    }
   21    return baseSlice(array, start, end);
   22  }
-```
-
-现在的 `slice` 和原项目逐行对应。
+``` 
 
 </details>
 

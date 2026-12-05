@@ -47,3 +47,18 @@ describe("slice", () => {
     expect(slice(undefined)).toEqual([]);
   });
 });
+
+describe("slice as an iteratee", () => {
+  const sliceIteratee = slice as unknown as (
+    value: number[],
+    index: number,
+    array: number[][],
+  ) => number[];
+
+  it("copies each element when map calls it", () => {
+    expect([[1, 2], [3, 4]].map(sliceIteratee)).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+  });
+});

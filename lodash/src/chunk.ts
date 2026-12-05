@@ -1,11 +1,13 @@
 import { baseSlice } from "./.internal/baseSlice";
+import { isIterateeCall } from "./.internal/isIterateeCall";
 import { toInteger } from "./toInteger";
 
 export function chunk<T>(
   array: ArrayLike<T> | null | undefined,
   size?: number,
+  guard?: unknown,
 ): T[][] {
-  if (size === undefined) {
+  if (guard ? isIterateeCall(array, size, guard) : size === undefined) {
     size = 1;
   } else {
     size = Math.max(toInteger(size), 0);
