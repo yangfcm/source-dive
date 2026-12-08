@@ -1,5 +1,5 @@
 import { isObject } from "./.internal/isObject";
-import { isSymbol } from "./.internal/isSymbol";
+import { isSymbol } from "./isSymbol";
 
 const NAN = 0 / 0;
 const reIsBadHex = /^[-+]0x[0-9a-f]+$/i;
