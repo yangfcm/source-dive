@@ -7,3 +7,6 @@ export { isSymbol } from "./isSymbol";
 export { toFinite } from "./toFinite";
 export { toInteger } from "./toInteger";
 export { toNumber } from "./toNumber";
+export { isObject } from "./isObject";
+export { isObjectLike } from "./isObjectLike";
+export { isPlainObject } from "./isPlainObject";

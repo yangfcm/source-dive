@@ -1,4 +1,4 @@
-import { isObject } from "./.internal/isObject";
+import { isObject } from "./isObject";
 import { isSymbol } from "./isSymbol";
 
 const NAN = 0 / 0;

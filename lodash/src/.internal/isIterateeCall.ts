@@ -1,7 +1,7 @@
 import { eq } from "./eq";
 import { isArrayLike } from "./isArrayLike";
 import { isIndex } from "./isIndex";
-import { isObject } from "./isObject";
+import { isObject } from "../isObject";
 
 /**
  * Check whether the arguments look like an iteratee call, e.g. `lists.map(chunk)`,

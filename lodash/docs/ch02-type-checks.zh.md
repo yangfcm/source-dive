@@ -416,7 +416,7 @@ npm run typecheck
 **这几个函数对使用者意味着什么。**
 
 - `isObject` 按文档的定义：“Checks if `value` is the language type of `Object`. (e.g. arrays, functions, objects, regexes, `new Number(0)`, and `new String('')`)”。它回答的是“我能不能在它上面放属性，或者从它上面读 `valueOf`？”第 1 章的 `toNumber` 用它，`set`（第 4 章）和 `isIterateeCall` 也用它。
-- `isObjectLike` 是“不是 `null`，并且 `typeof` 是 `"object"`”。它是大多数 `is*` 函数里低成本的第一道过滤：一个值如果不是 object-like，就不可能是装箱的 symbol、`arguments` 对象或 typed array，也就不用调用 `getTag`。
+- `isObjectLike` 是不是 `null`，并且 `typeof` 是 `"object"`”。它是大多数 `is*` 函数里低成本的第一道过滤：一个值如果不是 object-like，就不可能是装箱的 symbol、`arguments` 对象或 typed array，也就不用调用 `getTag`。
 - `isPlainObject` 问的是“这是不是一个字典？”：由 `{}`、`new Object()` 或 `Object.create(null)` 创建。`merge` 在决定是深入合并一个值还是直接替换它之前，问的就是这个问题（第 8 章）：
 
 ```js
