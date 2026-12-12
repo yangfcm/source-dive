@@ -14,3 +14,5 @@ export { isArguments } from "./isArguments";
 export { isArrayLike } from "./isArrayLike";
 export { isLength } from "./isLength";
 export { isTypedArray } from "./isTypedArray";
+export { isEmpty } from "./isEmpty";
+export { isNil } from "./isNil";
