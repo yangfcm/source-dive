@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import pkg from "../../package.json" with { type: "json" };
-import { version } from "../index";
-import * as compilerCore from "../compiler-core";
-import * as reactivity from "../reactivity";
-import * as runtimeCore from "../runtime-core";
-import * as runtimeDom from "../runtime-dom";
+import pkg from "../../../package.json" with { type: "json" };
+import { version } from "../../index";
+import * as compilerCore from "../../compiler-core";
+import * as reactivity from "..";
+import * as runtimeCore from "../../runtime-core";
+import * as runtimeDom from "../../runtime-dom";
 
 describe("project setup", () => {
   it("replaces __DEV__ with true under test", () => {
