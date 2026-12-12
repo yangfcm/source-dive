@@ -1,5 +1,5 @@
 import { eq } from "./eq";
-import { isArrayLike } from "./isArrayLike";
+import { isArrayLike } from "../isArrayLike";
 import { isIndex } from "./isIndex";
 import { isObject } from "../isObject";
 

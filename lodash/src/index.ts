@@ -10,3 +10,7 @@ export { toNumber } from "./toNumber";
 export { isObject } from "./isObject";
 export { isObjectLike } from "./isObjectLike";
 export { isPlainObject } from "./isPlainObject";
+export { isArguments } from "./isArguments";
+export { isArrayLike } from "./isArrayLike";
+export { isLength } from "./isLength";
+export { isTypedArray } from "./isTypedArray";
