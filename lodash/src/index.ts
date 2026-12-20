@@ -16,3 +16,8 @@ export { isLength } from "./isLength";
 export { isTypedArray } from "./isTypedArray";
 export { isEmpty } from "./isEmpty";
 export { isNil } from "./isNil";
+export { identity } from "./identity";
+export { forEach } from "./forEach";
+export { map } from "./map";
+export { filter } from "./filter";
+export { reduce } from "./reduce";
